@@ -6,11 +6,9 @@ import DeleteConfirmation from "./DeleteConfirmation";
 import StatusBadge from "./StatusBadge";
 
 function EquipmentTable({ equipment, onEdit, onDelete }) {
-
-  // Store the equipment selected for deletion
   const [equipmentToDelete, setEquipmentToDelete] = useState(null);
 
-  // Confirm and delete equipment
+  // Confirm deletion
   function handleConfirmDelete() {
     if (equipmentToDelete) {
       onDelete(equipmentToDelete.id);
@@ -18,9 +16,27 @@ function EquipmentTable({ equipment, onEdit, onDelete }) {
     }
   }
 
+  // Format date for display
+  function formatDate(dateValue) {
+    if (!dateValue) {
+      return "—";
+    }
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) {
+      return "—";
+    }
+
+    return date.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  }
+
   return (
     <div className="table-container">
-
       <table>
         <thead>
           <tr>
@@ -30,6 +46,7 @@ function EquipmentTable({ equipment, onEdit, onDelete }) {
             <th>Category</th>
             <th>Status</th>
             <th>Location</th>
+            <th>Created Date</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -48,10 +65,10 @@ function EquipmentTable({ equipment, onEdit, onDelete }) {
 
               <td>{item.location}</td>
 
+              <td>{formatDate(item.createdAt)}</td>
+
               <td>
                 <div className="action-buttons">
-
-                  {/* Edit Button */}
                   <button
                     type="button"
                     onClick={() => onEdit(item)}
@@ -61,7 +78,6 @@ function EquipmentTable({ equipment, onEdit, onDelete }) {
                     <Pencil size={17} />
                   </button>
 
-                  {/* Delete Button */}
                   <button
                     type="button"
                     onClick={() => setEquipmentToDelete(item)}
@@ -70,7 +86,6 @@ function EquipmentTable({ equipment, onEdit, onDelete }) {
                   >
                     <Trash2 size={17} />
                   </button>
-
                 </div>
               </td>
             </tr>
@@ -78,7 +93,6 @@ function EquipmentTable({ equipment, onEdit, onDelete }) {
         </tbody>
       </table>
 
-      {/* Delete Confirmation Dialog */}
       {equipmentToDelete && (
         <DeleteConfirmation
           equipmentName={equipmentToDelete.name}
@@ -86,7 +100,6 @@ function EquipmentTable({ equipment, onEdit, onDelete }) {
           onConfirm={handleConfirmDelete}
         />
       )}
-
     </div>
   );
 }

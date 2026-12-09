@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { loadEquipment, saveEquipment } from "../utils/storage";
 
-// Sample data shown when the application runs for the first time
 const sampleEquipment = [
   {
     id: "EQ-001",
@@ -11,7 +10,7 @@ const sampleEquipment = [
     category: "Electrical",
     status: "Active",
     location: "Bangalore",
-    createdAt: new Date().toISOString(),
+    createdAt: "2026-12-01T10:00:00.000Z",
   },
   {
     id: "EQ-002",
@@ -20,7 +19,7 @@ const sampleEquipment = [
     category: "Mechanical",
     status: "Under Maintenance",
     location: "Mumbai",
-    createdAt: new Date().toISOString(),
+    createdAt: "2026-12-02T10:00:00.000Z",
   },
   {
     id: "EQ-003",
@@ -29,7 +28,7 @@ const sampleEquipment = [
     category: "Electrical",
     status: "Inactive",
     location: "Delhi",
-    createdAt: new Date().toISOString(),
+    createdAt: "2026-12-03T10:00:00.000Z",
   },
   {
     id: "EQ-004",
@@ -38,7 +37,7 @@ const sampleEquipment = [
     category: "Electrical",
     status: "Active",
     location: "Pune",
-    createdAt: new Date().toISOString(),
+    createdAt: "2026-12-04T10:00:00.000Z",
   },
 ];
 
@@ -48,12 +47,14 @@ function getInitialData() {
 
     if (savedEquipment !== null) {
       return {
-        equipment: savedEquipment,
+        equipment: savedEquipment.map((item) => ({
+          ...item,
+          createdAt: item.createdAt || new Date().toISOString(),
+        })),
         storageError: "",
       };
     }
 
-    // First visit: save sample equipment
     saveEquipment(sampleEquipment);
 
     return {
@@ -76,7 +77,7 @@ export function useEquipment() {
     initialData.storageError
   );
 
-  // Save data first, then update React state
+  // Save changes before updating React state
   function commitEquipment(updatedEquipment) {
     try {
       saveEquipment(updatedEquipment);
@@ -89,7 +90,7 @@ export function useEquipment() {
     }
   }
 
-  // Add equipment
+  // Add new equipment with automatically generated date
   function addEquipment(newEquipment) {
     const equipmentWithDetails = {
       ...newEquipment,
@@ -103,7 +104,7 @@ export function useEquipment() {
     ]);
   }
 
-  // Update equipment
+  // Update existing equipment
   function updateEquipment(id, updatedData) {
     const updatedEquipment = equipment.map((item) =>
       item.id === id
