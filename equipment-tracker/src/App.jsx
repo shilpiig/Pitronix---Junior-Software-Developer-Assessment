@@ -5,10 +5,13 @@ import Header from "./components/Header";
 import StatsCards from "./components/StatsCards";
 import EquipmentTable from "./components/EquipmentTable";
 import EquipmentForm from "./components/EquipmentForm";
+import SearchBar from "./components/SearchBar";
+import StatusFilter from "./components/StatusFilter";
 
 import { useEquipment } from "./hooks/useEquipment";
 
 function App() {
+  // Get equipment data and functions from custom hook
   const {
     equipment,
     addEquipment,
@@ -17,16 +20,21 @@ function App() {
     storageError,
   } = useEquipment();
 
+  // Form states
   const [showForm, setShowForm] = useState(false);
   const [editingEquipment, setEditingEquipment] = useState(null);
 
-  // Open Add form
+  // Search and filter states
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+
+  // Open Add Equipment form
   function openAddForm() {
     setEditingEquipment(null);
     setShowForm(true);
   }
 
-  // Open Edit form
+  // Open Edit Equipment form
   function openEditForm(item) {
     setEditingEquipment(item);
     setShowForm(true);
@@ -38,7 +46,7 @@ function App() {
     setEditingEquipment(null);
   }
 
-  // Save new or edited equipment
+  // Save new or updated equipment
   function handleSave(formData) {
     if (editingEquipment) {
       return updateEquipment(editingEquipment.id, formData);
@@ -47,13 +55,35 @@ function App() {
     return addEquipment(formData);
   }
 
+  // Search and filter equipment
+  const filteredEquipment = equipment.filter((item) => {
+    const query = searchTerm.trim().toLowerCase();
+
+    // Search by name or serial number
+    const matchesSearch =
+      item.name.toLowerCase().includes(query) ||
+      item.serialNumber.toLowerCase().includes(query);
+
+    // Filter by status
+    const matchesStatus =
+      statusFilter === "All" || item.status === statusFilter;
+
+    // Both conditions must match
+    return matchesSearch && matchesStatus;
+  });
+
   return (
     <div className="app-container">
+
+      {/* Dashboard Header */}
       <Header />
 
+      {/* Statistics Cards */}
       <StatsCards equipment={equipment} />
 
+      {/* Equipment Section */}
       <div className="equipment-section">
+
         <div className="section-header">
           <div>
             <h2>Equipment List</h2>
@@ -65,19 +95,54 @@ function App() {
           </button>
         </div>
 
+        {/* Storage Error */}
         {storageError && (
           <p role="alert" className="error-message">
             {storageError}
           </p>
         )}
 
-        <EquipmentTable
-          equipment={equipment}
-          onEdit={openEditForm}
-          onDelete={deleteEquipment}
-        />
+        {/* Search and Status Filter */}
+        <div className="search-filter-container">
+          <SearchBar
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+          />
+
+          <StatusFilter
+            statusFilter={statusFilter}
+            onStatusChange={setStatusFilter}
+          />
+        </div>
+
+        {/* Equipment Table or Empty State */}
+        {filteredEquipment.length > 0 ? (
+          <EquipmentTable
+            equipment={filteredEquipment}
+            onEdit={openEditForm}
+            onDelete={deleteEquipment}
+          />
+        ) : (
+          <div className="empty-state">
+            {equipment.length === 0 ? (
+              <>
+                <h3>No equipment available</h3>
+                <p>Add your first equipment to get started.</p>
+              </>
+            ) : (
+              <>
+                <h3>No matching equipment found</h3>
+                <p>
+                  Try changing your search text or status filter.
+                </p>
+              </>
+            )}
+          </div>
+        )}
+
       </div>
 
+      {/* Add/Edit Equipment Form */}
       {showForm && (
         <EquipmentForm
           onClose={closeForm}
@@ -86,6 +151,7 @@ function App() {
           equipment={equipment}
         />
       )}
+
     </div>
   );
 }
