@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState,useEffect } from "react";
 
 import Header from "./components/Header";
 import StatsCards from "./components/StatsCards";
@@ -20,6 +20,15 @@ function App() {
     storageError,
   } = useEquipment();
   const [notification, setNotification] = useState("");
+  useEffect(() => {
+  if (!notification) return;
+
+  const timer = setTimeout(() => {
+    setNotification("");
+  }, 3000);
+
+  return () => clearTimeout(timer);
+}, [notification]);
   // Form states
   const [showForm, setShowForm] = useState(false);
   const [editingEquipment, setEditingEquipment] = useState(null);
