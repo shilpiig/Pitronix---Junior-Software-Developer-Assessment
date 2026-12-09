@@ -6,125 +6,77 @@ import StatsCards from "./components/StatsCards";
 import EquipmentTable from "./components/EquipmentTable";
 import EquipmentForm from "./components/EquipmentForm";
 
-const sampleEquipment = [
-  {
-    id: "EQ-001",
-    name: "Dell Laptop",
-    serialNumber: "DELL-123",
-    category: "Electrical",
-    status: "Active",
-    location: "Bangalore",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "EQ-002",
-    name: "Office Generator",
-    serialNumber: "GEN-101",
-    category: "Mechanical",
-    status: "Under Maintenance",
-    location: "Mumbai",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "EQ-003",
-    name: "HP Printer",
-    serialNumber: "HP-202",
-    category: "Electrical",
-    status: "Inactive",
-    location: "Delhi",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "EQ-004",
-    name: "Air Conditioner",
-    serialNumber: "AC-303",
-    category: "Electrical",
-    status: "Active",
-    location: "Pune",
-    createdAt: new Date().toISOString(),
-  },
-];
+import { useEquipment } from "./hooks/useEquipment";
 
 function App() {
-  const [equipment, setEquipment] = useState(sampleEquipment);
+  const {
+    equipment,
+    addEquipment,
+    updateEquipment,
+    deleteEquipment,
+    storageError,
+  } = useEquipment();
+
   const [showForm, setShowForm] = useState(false);
   const [editingEquipment, setEditingEquipment] = useState(null);
 
-  const handleAddEquipment = (formData) => {
-    const newEquipment = {
-      ...formData,
-      id: `EQ-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-    };
-
-    setEquipment((prev) => [...prev, newEquipment]);
-  };
-
-  const handleEditEquipment = (formData) => {
-    setEquipment((prev) =>
-      prev.map((item) =>
-        item.id === editingEquipment.id
-          ? { ...item, ...formData }
-          : item
-      )
-    );
-
-    setEditingEquipment(null);
-  };
-
-  const handleDeleteEquipment = (id) => {
-    setEquipment((prev) =>
-      prev.filter((item) => item.id !== id)
-    );
-  };
-
-  const openAddForm = () => {
+  // Open Add form
+  function openAddForm() {
     setEditingEquipment(null);
     setShowForm(true);
-  };
+  }
 
-  const openEditForm = (item) => {
+  // Open Edit form
+  function openEditForm(item) {
     setEditingEquipment(item);
     setShowForm(true);
-  };
+  }
 
-  const closeForm = () => {
+  // Close form
+  function closeForm() {
     setShowForm(false);
     setEditingEquipment(null);
-  };
+  }
 
-  const handleSave = (formData) => {
+  // Save new or edited equipment
+  function handleSave(formData) {
     if (editingEquipment) {
-      handleEditEquipment(formData);
-    } else {
-      handleAddEquipment(formData);
+      return updateEquipment(editingEquipment.id, formData);
     }
-  };
+
+    return addEquipment(formData);
+  }
 
   return (
     <div className="app-container">
       <Header />
 
-      <main className="dashboard">
-        <button
-          className="save-btn"
-          onClick={openAddForm}
-        >
-          + Add Equipment
-        </button>
+      <StatsCards equipment={equipment} />
 
-        <StatsCards equipment={equipment} />
+      <div className="equipment-section">
+        <div className="section-header">
+          <div>
+            <h2>Equipment List</h2>
+            <p>Manage and track your equipment</p>
+          </div>
 
-        <section className="equipment-section">
-          <h2>Equipment Records</h2>
+          <button onClick={openAddForm}>
+            + Add Equipment
+          </button>
+        </div>
 
-          <EquipmentTable
-            equipment={equipment}
-            onEdit={openEditForm}
-            onDelete={handleDeleteEquipment}
-          />
-        </section>
-      </main>
+        {storageError && (
+          <p role="alert" className="error-message">
+            {storageError}
+          </p>
+        )}
+
+        <EquipmentTable
+          equipment={equipment}
+          onEdit={openEditForm}
+          onDelete={deleteEquipment}
+        />
+      </div>
 
       {showForm && (
         <EquipmentForm

@@ -66,8 +66,11 @@ function EquipmentForm({
 
     if (!validateForm()) return;
 
-    onSave(formData);
+    const saved = onSave(formData);
+
+    if (saved) {
     onClose();
+}
   };
 
   return (
