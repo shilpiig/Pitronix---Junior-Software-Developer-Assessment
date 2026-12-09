@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
+import { validateEquipment } from "../utils/validation";
 
 function EquipmentForm({
   onClose,
@@ -27,39 +28,17 @@ function EquipmentForm({
     }));
   };
 
-  const validateForm = () => {
-    const newErrors = {};
+  function validateForm() {
+  const validationErrors = validateEquipment(
+    formData,
+    equipment,
+    initialData
+  );
 
-    if (!formData.name.trim()) {
-      newErrors.name = "Name is required";
-    } else if (formData.name.length > 100) {
-      newErrors.name = "Maximum 100 characters allowed";
-    }
+  setErrors(validationErrors);
 
-    if (!formData.serialNumber.trim()) {
-      newErrors.serialNumber = "Serial number is required";
-    } else {
-      const duplicate = equipment.some(
-        (item) =>
-          item.serialNumber.trim().toLowerCase() ===
-            formData.serialNumber.trim().toLowerCase() &&
-          item.id !== initialData?.id
-      );
-
-      if (duplicate) {
-        newErrors.serialNumber =
-          "Serial number already exists";
-      }
-    }
-
-    if (!formData.location.trim()) {
-      newErrors.location = "Location is required";
-    }
-
-    setErrors(newErrors);
-
-    return Object.keys(newErrors).length === 0;
-  };
+  return Object.keys(validationErrors).length === 0;
+}
 
   const handleSubmit = (e) => {
     e.preventDefault();

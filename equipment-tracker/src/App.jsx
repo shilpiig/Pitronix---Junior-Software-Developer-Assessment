@@ -19,7 +19,7 @@ function App() {
     deleteEquipment,
     storageError,
   } = useEquipment();
-
+  const [notification, setNotification] = useState("");
   // Form states
   const [showForm, setShowForm] = useState(false);
   const [editingEquipment, setEditingEquipment] = useState(null);
@@ -48,12 +48,32 @@ function App() {
 
   // Save new or updated equipment
   function handleSave(formData) {
-    if (editingEquipment) {
-      return updateEquipment(editingEquipment.id, formData);
-    }
+  let saved;
 
-    return addEquipment(formData);
+  if (editingEquipment) {
+    saved = updateEquipment(editingEquipment.id, formData);
+
+    if (saved) {
+      setNotification("Equipment updated successfully!");
+    }
+  } else {
+    saved = addEquipment(formData);
+
+    if (saved) {
+      setNotification("Equipment added successfully!");
+    }
   }
+
+  return saved;
+}
+
+function handleDelete(id) {
+  const deleted = deleteEquipment(id);
+
+  if (deleted) {
+    setNotification("Equipment deleted successfully!");
+  }
+}
 
   // Search and filter equipment
   const filteredEquipment = equipment.filter((item) => {
@@ -101,7 +121,11 @@ function App() {
             {storageError}
           </p>
         )}
-
+       {notification && (
+        <p role="status" className="success-message">
+        {notification}
+        </p>
+       )}
         {/* Search and Status Filter */}
         <div className="search-filter-container">
           <SearchBar
@@ -120,7 +144,7 @@ function App() {
           <EquipmentTable
             equipment={filteredEquipment}
             onEdit={openEditForm}
-            onDelete={deleteEquipment}
+            onDelete={handleDelete}
           />
         ) : (
           <div className="empty-state">

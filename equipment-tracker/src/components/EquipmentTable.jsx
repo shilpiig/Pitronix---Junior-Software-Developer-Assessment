@@ -1,24 +1,26 @@
 
+import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
+
+import DeleteConfirmation from "./DeleteConfirmation";
 import StatusBadge from "./StatusBadge";
 
-function EquipmentTable({
-  equipment,
-  onEdit,
-  onDelete,
-}) {
-  const handleDelete = (item) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${item.name}?`
-    );
+function EquipmentTable({ equipment, onEdit, onDelete }) {
 
-    if (confirmed) {
-      onDelete(item.id);
+  // Store the equipment selected for deletion
+  const [equipmentToDelete, setEquipmentToDelete] = useState(null);
+
+  // Confirm and delete equipment
+  function handleConfirmDelete() {
+    if (equipmentToDelete) {
+      onDelete(equipmentToDelete.id);
+      setEquipmentToDelete(null);
     }
-  };
+  }
 
   return (
     <div className="table-container">
+
       <table>
         <thead>
           <tr>
@@ -39,13 +41,17 @@ function EquipmentTable({
               <td>{item.name}</td>
               <td>{item.serialNumber}</td>
               <td>{item.category}</td>
+
               <td>
                 <StatusBadge status={item.status} />
               </td>
+
               <td>{item.location}</td>
 
               <td>
                 <div className="action-buttons">
+
+                  {/* Edit Button */}
                   <button
                     type="button"
                     onClick={() => onEdit(item)}
@@ -55,14 +61,16 @@ function EquipmentTable({
                     <Pencil size={17} />
                   </button>
 
+                  {/* Delete Button */}
                   <button
                     type="button"
-                    onClick={() => handleDelete(item)}
+                    onClick={() => setEquipmentToDelete(item)}
                     aria-label={`Delete ${item.name}`}
                     title="Delete equipment"
                   >
                     <Trash2 size={17} />
                   </button>
+
                 </div>
               </td>
             </tr>
@@ -70,11 +78,15 @@ function EquipmentTable({
         </tbody>
       </table>
 
-      {equipment.length === 0 && (
-        <p className="empty-state">
-          No equipment records available.
-        </p>
+      {/* Delete Confirmation Dialog */}
+      {equipmentToDelete && (
+        <DeleteConfirmation
+          equipmentName={equipmentToDelete.name}
+          onCancel={() => setEquipmentToDelete(null)}
+          onConfirm={handleConfirmDelete}
+        />
       )}
+
     </div>
   );
 }
