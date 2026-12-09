@@ -34,8 +34,33 @@ function App() {
   const [editingEquipment, setEditingEquipment] = useState(null);
 
   // Search and filter states
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
+const [searchTerm, setSearchTerm] = useState(() => {
+  try {
+    return localStorage.getItem("equipment-search") || "";
+  } catch {
+    return "";
+  }
+});
+
+const [statusFilter, setStatusFilter] = useState(() => {
+  try {
+    const saved = localStorage.getItem("equipment-status-filter");
+    return ["All", "Active", "Under Maintenance", "Inactive"].includes(saved)
+      ? saved
+      : "All";
+  } catch {
+    return "All";
+  }
+});
+
+useEffect(() => {
+  try {
+    localStorage.setItem("equipment-search", searchTerm);
+    localStorage.setItem("equipment-status-filter", statusFilter);
+  } catch (error) {
+    console.error("Unable to save filters:", error);
+  }
+}, [searchTerm, statusFilter]);
 
   // Open Add Equipment form
   function openAddForm() {
@@ -101,6 +126,11 @@ function handleDelete(id) {
     return matchesSearch && matchesStatus;
   });
 
+  function clearFilters() {
+  setSearchTerm("");
+  setStatusFilter("All");
+}
+
   return (
     <div className="app-container">
 
@@ -137,16 +167,24 @@ function handleDelete(id) {
        )}
         {/* Search and Status Filter */}
         <div className="search-filter-container">
-          <SearchBar
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-          />
+  <SearchBar
+    searchTerm={searchTerm}
+    onSearchChange={setSearchTerm}
+  />
 
-          <StatusFilter
-            statusFilter={statusFilter}
-            onStatusChange={setStatusFilter}
-          />
-        </div>
+  <StatusFilter
+    statusFilter={statusFilter}
+    onStatusChange={setStatusFilter}
+  />
+
+  <button
+    type="button"
+    className="clear-filter-button"
+    onClick={clearFilters}
+  >
+    Clear Filters
+  </button>
+</div>
 
         {/* Equipment Table or Empty State */}
         {filteredEquipment.length > 0 ? (
