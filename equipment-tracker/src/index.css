@@ -541,3 +541,28 @@ td {
     transform: translateY(0);
   }
 }
+.delete-modal {
+  background-color: #ffffff;
+  color: #1f2937;
+}
+
+.delete-modal h2 {
+  color: #111827;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.delete-modal p {
+  color: #374151;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.delete-modal strong {
+  color: #111827;
+  font-weight: 700;
+}
+
+.delete-modal button {
+  font-weight: 600;
+}
