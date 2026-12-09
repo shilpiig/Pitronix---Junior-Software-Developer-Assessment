@@ -2,7 +2,21 @@
 import { Pencil, Trash2 } from "lucide-react";
 import StatusBadge from "./StatusBadge";
 
-function EquipmentTable({ equipment }) {
+function EquipmentTable({
+  equipment,
+  onEdit,
+  onDelete,
+}) {
+  const handleDelete = (item) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${item.name}?`
+    );
+
+    if (confirmed) {
+      onDelete(item.id);
+    }
+  };
+
   return (
     <div className="table-container">
       <table>
@@ -29,22 +43,23 @@ function EquipmentTable({ equipment }) {
                 <StatusBadge status={item.status} />
               </td>
               <td>{item.location}</td>
+
               <td>
                 <div className="action-buttons">
                   <button
                     type="button"
+                    onClick={() => onEdit(item)}
                     aria-label={`Edit ${item.name}`}
-                    disabled
-                    title="Edit feature coming next"
+                    title="Edit equipment"
                   >
                     <Pencil size={17} />
                   </button>
 
                   <button
                     type="button"
+                    onClick={() => handleDelete(item)}
                     aria-label={`Delete ${item.name}`}
-                    disabled
-                    title="Delete feature coming next"
+                    title="Delete equipment"
                   >
                     <Trash2 size={17} />
                   </button>

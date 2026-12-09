@@ -2,13 +2,18 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 
-function EquipmentForm({ onClose, onSave }) {
+function EquipmentForm({
+  onClose,
+  onSave,
+  initialData,
+  equipment,
+}) {
   const [formData, setFormData] = useState({
-    name: "",
-    serialNumber: "",
-    category: "Electrical",
-    status: "Active",
-    location: "",
+    name: initialData?.name || "",
+    serialNumber: initialData?.serialNumber || "",
+    category: initialData?.category || "Electrical",
+    status: initialData?.status || "Active",
+    location: initialData?.location || "",
   });
 
   const [errors, setErrors] = useState({});
@@ -22,19 +27,29 @@ function EquipmentForm({ onClose, onSave }) {
     }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
+  const validateForm = () => {
     const newErrors = {};
 
     if (!formData.name.trim()) {
       newErrors.name = "Name is required";
     } else if (formData.name.length > 100) {
-      newErrors.name = "Name cannot exceed 100 characters";
+      newErrors.name = "Maximum 100 characters allowed";
     }
 
     if (!formData.serialNumber.trim()) {
       newErrors.serialNumber = "Serial number is required";
+    } else {
+      const duplicate = equipment.some(
+        (item) =>
+          item.serialNumber.trim().toLowerCase() ===
+            formData.serialNumber.trim().toLowerCase() &&
+          item.id !== initialData?.id
+      );
+
+      if (duplicate) {
+        newErrors.serialNumber =
+          "Serial number already exists";
+      }
     }
 
     if (!formData.location.trim()) {
@@ -43,9 +58,13 @@ function EquipmentForm({ onClose, onSave }) {
 
     setErrors(newErrors);
 
-    if (Object.keys(newErrors).length > 0) {
-      return;
-    }
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (!validateForm()) return;
 
     onSave(formData);
     onClose();
@@ -55,7 +74,9 @@ function EquipmentForm({ onClose, onSave }) {
     <div className="modal-overlay">
       <div className="equipment-modal">
         <div className="modal-header">
-          <h2>Add Equipment</h2>
+          <h2>
+            {initialData ? "Edit Equipment" : "Add Equipment"}
+          </h2>
 
           <button
             type="button"
@@ -74,7 +95,6 @@ function EquipmentForm({ onClose, onSave }) {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              placeholder="Enter equipment name"
               maxLength={100}
             />
             {errors.name && (
@@ -89,7 +109,6 @@ function EquipmentForm({ onClose, onSave }) {
               name="serialNumber"
               value={formData.serialNumber}
               onChange={handleChange}
-              placeholder="Enter serial number"
             />
             {errors.serialNumber && (
               <span className="error">
@@ -106,9 +125,9 @@ function EquipmentForm({ onClose, onSave }) {
               value={formData.category}
               onChange={handleChange}
             >
-              <option value="Electrical">Electrical</option>
-              <option value="Mechanical">Mechanical</option>
-              <option value="Other">Other</option>
+              <option>Electrical</option>
+              <option>Mechanical</option>
+              <option>Other</option>
             </select>
           </div>
 
@@ -120,11 +139,9 @@ function EquipmentForm({ onClose, onSave }) {
               value={formData.status}
               onChange={handleChange}
             >
-              <option value="Active">Active</option>
-              <option value="Under Maintenance">
-                Under Maintenance
-              </option>
-              <option value="Inactive">Inactive</option>
+              <option>Active</option>
+              <option>Under Maintenance</option>
+              <option>Inactive</option>
             </select>
           </div>
 
@@ -135,7 +152,6 @@ function EquipmentForm({ onClose, onSave }) {
               name="location"
               value={formData.location}
               onChange={handleChange}
-              placeholder="Enter location"
             />
             {errors.location && (
               <span className="error">{errors.location}</span>
@@ -152,7 +168,7 @@ function EquipmentForm({ onClose, onSave }) {
             </button>
 
             <button type="submit" className="save-btn">
-              Save Equipment
+              {initialData ? "Update Equipment" : "Save Equipment"}
             </button>
           </div>
         </form>

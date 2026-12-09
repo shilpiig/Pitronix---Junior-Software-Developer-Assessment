@@ -14,6 +14,7 @@ const sampleEquipment = [
     category: "Electrical",
     status: "Active",
     location: "Bangalore",
+    createdAt: new Date().toISOString(),
   },
   {
     id: "EQ-002",
@@ -22,6 +23,7 @@ const sampleEquipment = [
     category: "Mechanical",
     status: "Under Maintenance",
     location: "Mumbai",
+    createdAt: new Date().toISOString(),
   },
   {
     id: "EQ-003",
@@ -30,6 +32,7 @@ const sampleEquipment = [
     category: "Electrical",
     status: "Inactive",
     location: "Delhi",
+    createdAt: new Date().toISOString(),
   },
   {
     id: "EQ-004",
@@ -38,21 +41,64 @@ const sampleEquipment = [
     category: "Electrical",
     status: "Active",
     location: "Pune",
+    createdAt: new Date().toISOString(),
   },
 ];
 
 function App() {
   const [equipment, setEquipment] = useState(sampleEquipment);
   const [showForm, setShowForm] = useState(false);
+  const [editingEquipment, setEditingEquipment] = useState(null);
 
   const handleAddEquipment = (formData) => {
     const newEquipment = {
       ...formData,
-      id: `EQ-${String(Date.now()).slice(-6)}`,
+      id: `EQ-${Date.now()}`,
       createdAt: new Date().toISOString(),
     };
 
     setEquipment((prev) => [...prev, newEquipment]);
+  };
+
+  const handleEditEquipment = (formData) => {
+    setEquipment((prev) =>
+      prev.map((item) =>
+        item.id === editingEquipment.id
+          ? { ...item, ...formData }
+          : item
+      )
+    );
+
+    setEditingEquipment(null);
+  };
+
+  const handleDeleteEquipment = (id) => {
+    setEquipment((prev) =>
+      prev.filter((item) => item.id !== id)
+    );
+  };
+
+  const openAddForm = () => {
+    setEditingEquipment(null);
+    setShowForm(true);
+  };
+
+  const openEditForm = (item) => {
+    setEditingEquipment(item);
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingEquipment(null);
+  };
+
+  const handleSave = (formData) => {
+    if (editingEquipment) {
+      handleEditEquipment(formData);
+    } else {
+      handleAddEquipment(formData);
+    }
   };
 
   return (
@@ -62,7 +108,7 @@ function App() {
       <main className="dashboard">
         <button
           className="save-btn"
-          onClick={() => setShowForm(true)}
+          onClick={openAddForm}
         >
           + Add Equipment
         </button>
@@ -71,14 +117,21 @@ function App() {
 
         <section className="equipment-section">
           <h2>Equipment Records</h2>
-          <EquipmentTable equipment={equipment} />
+
+          <EquipmentTable
+            equipment={equipment}
+            onEdit={openEditForm}
+            onDelete={handleDeleteEquipment}
+          />
         </section>
       </main>
 
       {showForm && (
         <EquipmentForm
-          onClose={() => setShowForm(false)}
-          onSave={handleAddEquipment}
+          onClose={closeForm}
+          onSave={handleSave}
+          initialData={editingEquipment}
+          equipment={equipment}
         />
       )}
     </div>
