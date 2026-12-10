@@ -43,11 +43,6 @@ select:focus-visible {
   color: #6b7280;
 }
 
-.dashboard {
-  padding: 30px 40px;
-  max-width: 1500px;
-  margin: auto;
-}
 
 .stats-grid {
   display: grid;
@@ -161,9 +156,6 @@ th {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .dashboard {
-    padding: 20px;
-  }
 
   .header {
     padding: 20px;
@@ -446,9 +438,6 @@ td {
     width: 100%;
   }
 
-  .stats-container {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 /* ==============================
@@ -460,9 +449,6 @@ td {
     padding: 12px;
   }
 
-  .stats-container {
-    grid-template-columns: 1fr;
-  }
 
   .section-header h2 {
     font-size: 20px;

@@ -7,19 +7,18 @@ import {
 } from "lucide-react";
 
 function StatsCards({ equipment }) {
+  const counts = equipment.reduce(
+    (totals, item) => {
+      if (item.status === "Active") totals.active += 1;
+      if (item.status === "Under Maintenance") totals.maintenance += 1;
+      if (item.status === "Inactive") totals.inactive += 1;
+      return totals;
+    },
+    { active: 0, maintenance: 0, inactive: 0 }
+  );
+
   const total = equipment.length;
-
-  const active = equipment.filter(
-    (item) => item.status === "Active"
-  ).length;
-
-  const maintenance = equipment.filter(
-    (item) => item.status === "Under Maintenance"
-  ).length;
-
-  const inactive = equipment.filter(
-    (item) => item.status === "Inactive"
-  ).length;
+  const { active, maintenance, inactive } = counts;
 
   const stats = [
     {

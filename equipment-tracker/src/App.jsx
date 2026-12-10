@@ -1,5 +1,5 @@
 
-import { useState,useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import Header from "./components/Header";
 import StatsCards from "./components/StatsCards";
@@ -110,9 +110,8 @@ function handleDelete(id) {
 }
 
   // Search and filter equipment
-  const filteredEquipment = equipment.filter((item) => {
-    const query = searchTerm.trim().toLowerCase();
-
+  const query = searchTerm.trim().toLowerCase();
+  const filteredEquipment = useMemo(() => equipment.filter((item) => {
     // Search by name or serial number
     const matchesSearch =
       item.name.toLowerCase().includes(query) ||
@@ -124,7 +123,7 @@ function handleDelete(id) {
 
     // Both conditions must match
     return matchesSearch && matchesStatus;
-  });
+  }), [equipment, query, statusFilter]);
 
   function clearFilters() {
   setSearchTerm("");

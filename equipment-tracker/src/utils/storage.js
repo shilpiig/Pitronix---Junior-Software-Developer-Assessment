@@ -17,7 +17,9 @@ export function loadEquipment() {
 
     return parsedData;
   } catch (error) {
-    throw new Error("Unable to load equipment from browser storage.");
+    throw new Error("Unable to load equipment from browser storage.", {
+      cause: error,
+    });
   }
 }
 
@@ -28,7 +30,8 @@ export function saveEquipment(equipment) {
     return true;
   } catch (error) {
     throw new Error(
-      "Unable to save changes. Browser storage may be unavailable or full."
+      "Unable to save changes. Browser storage may be unavailable or full.",
+      { cause: error }
     );
   }
 }
